@@ -1,4 +1,5 @@
 <resources>
-    <string name="main_text">The functionality of this app is provided via a widget. Please go to your homescreen
-        and add the Lukashian Calendar widget. You can even add two, one for Earth and one for Mars!</string>
+    <string name="explanation">Add the time and date widget to your homescreen (one for Earth and one for Mars
+        if you want) and set your alarm below:</string>
+    <string name="enabled">Enabled</string>
 </resources>
