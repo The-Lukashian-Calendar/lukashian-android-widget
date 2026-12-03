@@ -1,5 +1,5 @@
 <resources>
-    <string name="explanation">Add the time and date widget to your homescreen (one for Earth and one for Mars
-        if you want) and set your alarm below:</string>
+    <string name="set_alarm">Set Alarm</string>
+    <string name="explanation">To see the current time and date, add the widget to your homescreen.</string>
     <string name="enabled">Enabled</string>
 </resources>

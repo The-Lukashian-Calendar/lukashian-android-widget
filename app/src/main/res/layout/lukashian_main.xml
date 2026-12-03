@@ -19,17 +19,18 @@
     <TextView
         app:layout_constraintTop_toBottomOf="@id/image"
         app:layout_constraintStart_toStartOf="parent"
-        android:id="@+id/explanation"
+        android:id="@+id/header"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:paddingHorizontal="40dp"
         android:textColor="@color/white"
         android:textSize="20sp"
-        android:text="@string/explanation" />
+        android:textStyle="bold"
+        android:text="@string/set_alarm" />
 
     <EditText
-        app:layout_constraintTop_toBottomOf="@id/explanation"
+        app:layout_constraintTop_toBottomOf="@id/header"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:id="@+id/alarmBeepsText"
@@ -40,8 +41,7 @@
         android:maxLength="4"
         android:background="@null"
         android:textColor="@color/white"
-        android:textSize="100sp"
-        android:text="0000" />
+        android:textSize="100sp" />
 
     <RadioGroup
         app:layout_constraintTop_toBottomOf="@id/alarmBeepsText"
@@ -86,5 +86,17 @@
         app:trackTint="@color/switch_track_color"
         app:switchPadding="12dp"
         android:textColor="@color/white" />
+
+    <TextView
+        app:layout_constraintTop_toBottomOf="@id/alarmEnabledSwitch"
+        app:layout_constraintStart_toStartOf="parent"
+        android:id="@+id/explanation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:paddingHorizontal="40dp"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:text="@string/explanation" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

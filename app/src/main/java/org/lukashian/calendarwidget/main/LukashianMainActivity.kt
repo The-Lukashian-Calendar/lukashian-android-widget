@@ -9,11 +9,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
+import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import org.lukashian.calendarwidget.ACTION_TRIGGER_ALARM
 import org.lukashian.calendarwidget.Logger
 import org.lukashian.calendarwidget.R
@@ -80,22 +82,35 @@ class LukashianMainActivity : AppCompatActivity() {
         }
 
         //Listeners
-        binding.alarmBeepsText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(value: Editable?) {
-                logger.info("Alarm Beeps entered: ${value?.toString()}")
-                val existingBeeps = loadAlarmBeeps()
-                val beeps = value?.toString()?.toIntOrNull()?.takeIf { it in 0..<9999 } ?: existingBeeps
+        binding.alarmBeepsText.setOnFocusChangeListener { view, hasFocus ->
+            if (hasFocus) { //User goes to textfield
+                view.post { //Show keyboard
+                    WindowCompat.getInsetsController(window, view).show(WindowInsetsCompat.Type.ime())
+                }
+            } else { //User leaves textfield
+                val rawText = binding.alarmBeepsText.text.toString()
+                logger.info("Alarm Beeps entered: $rawText")
 
-                //TODO fix this bug and give it a nice number input
+                val existingBeeps = loadAlarmBeeps()
+                val beeps = rawText.toIntOrNull()?.takeIf { it in 0..<9999 } ?: existingBeeps
+
+                binding.alarmBeepsText.setText(renderBeeps(beeps))
+
                 if (beeps != existingBeeps) {
-                    binding.alarmBeepsText.setText(renderBeeps(beeps))
                     saveAlarmBeeps(beeps)
                     processUserAction()
                 }
             }
-        })
+        }
+        binding.alarmBeepsText.setOnEditorActionListener { view, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) { //User taps done on the keyboard
+                view.clearFocus() //So that the focus change listener fires
+                WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime()) //Hide keyboard
+                true
+            } else {
+                false
+            }
+        }
         binding.alarmInstanceRadioGroup.setOnCheckedChangeListener { _, checkedId ->
             val chosenInstance = when (checkedId) {
                 R.id.alarmRadioButtonEarth -> Instance.EARTH
@@ -109,7 +124,7 @@ class LukashianMainActivity : AppCompatActivity() {
         binding.alarmEnabledSwitch.setOnCheckedChangeListener { _, checked ->
             logger.info("Alarm enabled set: $checked")
             saveAlarmEnabled(checked)
-            processUserAction()
+            processUserAction(fromSwitch = true)
         }
     }
 
@@ -118,33 +133,57 @@ class LukashianMainActivity : AppCompatActivity() {
         prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
     }
 
-    private fun processUserAction() {
-        //TODO Set or unset depending on values in prefs
-        /*
-        -First, figure out which lukashian day the alarm will be, either today or tomo, by comparing with current beeps
-        -Then, you now day and proportion of day when the alarm should go off, this then easily translates into an offset based on json data
-        -This can then be translated into a UTC timestamp for the alarm
-        -Botton screen notification: "Alarm scheduled for xxxx beeps" or "Alarm "disabled"
-        -See WidgetRenderer.showLoading for which cases we have to handle in context of the alarm
-            -We may not have to handle it in the UI, only in the triggering of the alarm?
-            -Use bottom screen notification "Cannot set alarm because up-to-date calendar information could not be retrieved"
-            -Do this while kicking off reload, just like widget renderer
-         */
-        val showPI = pi(PendingIntent::getActivity, applicationContext,
-            iReceiverClass = LukashianMainActivity::class.java,
-            piRequestCode = REQUEST_CODE_SHOW_MAIN_ACTIVITY
-        )
+    private fun processUserAction(fromSwitch: Boolean = false) {
+        val beeps = loadAlarmBeeps()
+        val instance = loadAlarmInstance()
+        val enabled = loadAlarmEnabled()
+
+        val alarmManager = applicationContext.getSystemService(ALARM_SERVICE) as AlarmManager
+
         val triggerPI = pi(PendingIntent::getBroadcast, applicationContext,
             iReceiverClass = AlarmReceiver::class.java,
             iAction = ACTION_TRIGGER_ALARM,
             piRequestCode = REQUEST_CODE_TRIGGER_ALARM
         )
 
-        val triggerTime = ZonedDateTime.now().plusSeconds(10)
-        val alarmInfo = AlarmManager.AlarmClockInfo(triggerTime.toInstant().toEpochMilli(), showPI)
-        val alarmManager = applicationContext.getSystemService(ALARM_SERVICE) as AlarmManager
+        if (!enabled) {
+            if (fromSwitch) { //We don't want to show this after editing the beeps while disabled
+                Toast.makeText(applicationContext, "Alarm disabled", Toast.LENGTH_SHORT).show()
+            }
+            logger.info("Cancelling alarm")
+            alarmManager.cancel(triggerPI)
+            return
+        }
 
-        //alarmManager.setAlarmClock(alarmInfo, triggerPI)
+        /*
+        TODO
+        -First, figure out which lukashian day the alarm will be, either today or tomo, by comparing with current beeps
+            -Utility function for getting current beeps, to share with widget?
+        -Then, you now day and proportion of day when the alarm should go off, this then easily translates into an offset based on json data
+        -This can then be translated into a UTC timestamp for the alarm
+        -See WidgetRenderer.showLoading for which cases we have to handle in context of the alarm
+            -Use Toast "Cannot set alarm because up-to-date calendar information could not be retrieved"
+            -Do this while kicking off reload, just like widget renderer
+            -Then immediately return
+         */
+        val triggerTime = ZonedDateTime.now().plusSeconds(10)
+
+        val showPI = pi(PendingIntent::getActivity, applicationContext,
+            iReceiverClass = LukashianMainActivity::class.java,
+            piRequestCode = REQUEST_CODE_SHOW_MAIN_ACTIVITY
+        )
+
+        val alarmInfo = AlarmManager.AlarmClockInfo(triggerTime.toInstant().toEpochMilli(), showPI)
+
+        alarmManager.setAlarmClock(alarmInfo, triggerPI)
+
+        //TODO: test toast pixellation on real device, if needed, replace with small rounded TextView layout inside
+        // a PopupWindow and dismiss it after ~2 seconds using view.postDelayed({ popup.dismiss() }, 2000).
+        Toast.makeText(applicationContext, "Alarm set for ${renderBeeps(beeps)}", Toast.LENGTH_SHORT).show()
+
+        //TODO: test every code path with release build on own phone (uninstall play store)
+        //TODO: then, upload to test track and reinstall from there, test for a few days
+        //TODO: then also Tell existing users that they have to re-add their widgets? (from email + dineke)
     }
 }
 
