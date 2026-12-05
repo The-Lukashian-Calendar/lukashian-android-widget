@@ -27,14 +27,16 @@ import org.lukashian.calendarwidget.data.alarmEnabled
 import org.lukashian.calendarwidget.data.loadAlarmBeeps
 import org.lukashian.calendarwidget.data.loadAlarmEnabled
 import org.lukashian.calendarwidget.data.loadAlarmInstance
+import org.lukashian.calendarwidget.data.loadCalendarInfo
 import org.lukashian.calendarwidget.data.saveAlarmBeeps
 import org.lukashian.calendarwidget.data.saveAlarmEnabled
 import org.lukashian.calendarwidget.data.saveAlarmInstance
+import org.lukashian.calendarwidget.data.scheduleCalendarInfoUpdate
 import org.lukashian.calendarwidget.databinding.LukashianMainBinding
 import org.lukashian.calendarwidget.model.Instance
 import org.lukashian.calendarwidget.pi
 import org.lukashian.calendarwidget.renderBeeps
-import java.time.ZonedDateTime
+import java.time.Instant
 
 class LukashianMainActivity : AppCompatActivity() {
 
@@ -92,7 +94,7 @@ class LukashianMainActivity : AppCompatActivity() {
                 logger.info("Alarm Beeps entered: $rawText")
 
                 val existingBeeps = loadAlarmBeeps()
-                val beeps = rawText.toIntOrNull()?.takeIf { it in 0..<9999 } ?: existingBeeps
+                val beeps = rawText.toIntOrNull()?.takeIf { it in 0..9999 } ?: existingBeeps
 
                 binding.alarmBeepsText.setText(renderBeeps(beeps))
 
@@ -138,52 +140,61 @@ class LukashianMainActivity : AppCompatActivity() {
         val instance = loadAlarmInstance()
         val enabled = loadAlarmEnabled()
 
-        val alarmManager = applicationContext.getSystemService(ALARM_SERVICE) as AlarmManager
+        val alarmManager = this.getSystemService(ALARM_SERVICE) as AlarmManager
 
-        val triggerPI = pi(PendingIntent::getBroadcast, applicationContext,
+        val triggerPI = pi(PendingIntent::getBroadcast, this,
             iReceiverClass = AlarmReceiver::class.java,
             iAction = ACTION_TRIGGER_ALARM,
             piRequestCode = REQUEST_CODE_TRIGGER_ALARM
         )
 
+        //Unschedule Alarm
         if (!enabled) {
             if (fromSwitch) { //We don't want to show this after editing the beeps while disabled
-                Toast.makeText(applicationContext, "Alarm disabled", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Alarm disabled", Toast.LENGTH_SHORT).show()
             }
             logger.info("Cancelling alarm")
             alarmManager.cancel(triggerPI)
             return
         }
 
-        /*
-        TODO
-        -First, figure out which lukashian day the alarm will be, either today or tomo, by comparing with current beeps
-            -Utility function for getting current beeps, to share with widget?
-        -Then, you now day and proportion of day when the alarm should go off, this then easily translates into an offset based on json data
-        -This can then be translated into a UTC timestamp for the alarm
-        -See WidgetRenderer.showLoading for which cases we have to handle in context of the alarm
-            -Use Toast "Cannot set alarm because up-to-date calendar information could not be retrieved"
-            -Do this while kicking off reload, just like widget renderer
-            -Then immediately return
-         */
-        val triggerTime = ZonedDateTime.now().plusSeconds(10)
+        //Load Info
+        val info = loadCalendarInfo(instance)
+        val now = info?.now()
 
-        val showPI = pi(PendingIntent::getActivity, applicationContext,
+        if (now == null) {
+            scheduleCalendarInfoUpdate(this)
+            Toast.makeText(this, "Cannot set alarm because calendar data could not be retrieved", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        //Schedule Alarm
+        val dayIndex = if (beeps > now.beeps) now.dayIndex else (now.dayIndex + 1)
+        val endOfPreviousDay = info.endOfPreviousDay(dayIndex)
+        val endOfDay = info.endOfDay(dayIndex)
+        val totalSecondsOfDay = endOfDay - endOfPreviousDay
+        val proportionPassed = beeps.toDouble() / 10000.toDouble()
+        val passedSecondsOfDay = totalSecondsOfDay * proportionPassed
+        val alarmTime = endOfPreviousDay + passedSecondsOfDay //The last second of the previous day ends at the exact start of this day
+        val alarmTimeMillis = (alarmTime * 1000).toLong()
+
+        val showPI = pi(PendingIntent::getActivity, this,
             iReceiverClass = LukashianMainActivity::class.java,
             piRequestCode = REQUEST_CODE_SHOW_MAIN_ACTIVITY
         )
 
-        val alarmInfo = AlarmManager.AlarmClockInfo(triggerTime.toInstant().toEpochMilli(), showPI)
-
+        logger.info("Scheduling Alarm for ${Instant.ofEpochMilli(alarmTimeMillis)}")
+        val alarmInfo = AlarmManager.AlarmClockInfo(alarmTimeMillis, showPI)
         alarmManager.setAlarmClock(alarmInfo, triggerPI)
+
+        //TODO: coderabbit
 
         //TODO: test toast pixellation on real device, if needed, replace with small rounded TextView layout inside
         // a PopupWindow and dismiss it after ~2 seconds using view.postDelayed({ popup.dismiss() }, 2000).
-        Toast.makeText(applicationContext, "Alarm set for ${renderBeeps(beeps)}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Alarm set for ${renderBeeps(beeps)}", Toast.LENGTH_SHORT).show()
 
-        //TODO: test every code path with release build on own phone (uninstall play store)
-        //TODO: then, upload to test track and reinstall from there, test for a few days
-        //TODO: then also Tell existing users that they have to re-add their widgets? (from email + dineke)
+        //TODO: test every code path with test track build on own phone (check whether users need to reinstall widgets)
+        //TODO: if needed: Tell existing users that they have to re-add their widgets (from email + dineke)
     }
 }
 
