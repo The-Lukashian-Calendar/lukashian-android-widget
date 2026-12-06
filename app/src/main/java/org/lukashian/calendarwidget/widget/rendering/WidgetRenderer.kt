@@ -14,7 +14,7 @@ import org.lukashian.calendarwidget.data.loadInstance
 import org.lukashian.calendarwidget.data.scheduleCalendarInfoUpdate
 import org.lukashian.calendarwidget.pi
 import org.lukashian.calendarwidget.renderBeeps
-import org.lukashian.calendarwidget.widget.LukashianWidget
+import org.lukashian.calendarwidget.widget.Widget
 
 private val logger = Logger(WidgetRenderer::class)
 internal class WidgetRenderer
@@ -32,7 +32,7 @@ internal fun renderAppWidget(
     val info = context.loadCalendarInfo(instance)
 
     // Construct the RemoteViews object
-    val views = RemoteViews(context.packageName, R.layout.lukashian_widget)
+    val views = RemoteViews(context.packageName, R.layout.widget)
 
     val now = info?.now()
     if (now == null) {
@@ -48,7 +48,7 @@ internal fun renderAppWidget(
         views.setTextViewText(R.id.day_year_text, dayYearString + instanceString)
 
         val clickPI = pi(PendingIntent::getBroadcast, context,
-            iReceiverClass = LukashianWidget::class.java,
+            iReceiverClass = Widget::class.java,
             iAction = ACTION_WIDGET_GLOBAL_TAP,
             piRequestCode = appWidgetId
         )

@@ -15,13 +15,13 @@ import org.lukashian.calendarwidget.data.loadIndicator
 import org.lukashian.calendarwidget.data.loadInstance
 import org.lukashian.calendarwidget.data.saveIndicator
 import org.lukashian.calendarwidget.data.saveInstance
-import org.lukashian.calendarwidget.databinding.LukashianWidgetConfigureBinding
+import org.lukashian.calendarwidget.databinding.WidgetConfigureBinding
 import org.lukashian.calendarwidget.model.Instance.EARTH
 import org.lukashian.calendarwidget.model.Instance.MARS
 import org.lukashian.calendarwidget.widget.rendering.renderAppWidget
 
-class LukashianWidgetConfigureActivity : AppCompatActivity() {
-    private val logger = Logger(LukashianWidgetConfigureActivity::class)
+class WidgetConfigureActivity : AppCompatActivity() {
+    private val logger = Logger(WidgetConfigureActivity::class)
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -65,7 +65,7 @@ class LukashianWidgetConfigureActivity : AppCompatActivity() {
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED)
 
-        val binding = LukashianWidgetConfigureBinding.inflate(layoutInflater)
+        val binding = WidgetConfigureBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         // Find the widget id from the intent

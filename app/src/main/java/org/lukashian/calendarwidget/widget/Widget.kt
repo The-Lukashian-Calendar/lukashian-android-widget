@@ -11,9 +11,9 @@ import org.lukashian.calendarwidget.widget.rendering.scheduleWidgetUpdate
 import org.lukashian.calendarwidget.widget.rendering.unscheduleWidgetUpdate
 import org.lukashian.calendarwidget.widget.rendering.updateAllWidgets
 
-private val logger = Logger(LukashianWidget::class)
+private val logger = Logger(Widget::class)
 
-class LukashianWidget : AppWidgetProvider() {
+class Widget : AppWidgetProvider() {
 
     //When first widget is added
     override fun onEnabled(context: Context) {

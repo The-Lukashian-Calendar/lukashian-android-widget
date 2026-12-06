@@ -1,0 +1,8 @@
+This app provides core calendar functionality according to the Lukashian Calendar: a calendar designed for space. It allows users to schedule
+time-critical alarms. Exact alarms (USE_EXACT_ALARM) are required so that event alerts trigger at the exact second configured by the user,
+even when the device is in Doze mode. Inexact alarms would cause users to miss scheduled meetings and appointments.
+
+When a user-scheduled calendar alarm fires, the app starts a systemExempted foreground service to deliver a high-priority,
+perceptible alarm alert. The service maintains continuous alarm audio playback and a persistent notification (with Dismiss actions)
+until the user actively acknowledges or dismisses the event reminder. Without a foreground service, the system may suspend audio while
+the screen is locked, causing the user to miss their scheduled event.

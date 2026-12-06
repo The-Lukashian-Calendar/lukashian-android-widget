@@ -2,9 +2,6 @@ package org.lukashian.calendarwidget.main
 
 import android.Manifest
 import android.app.AlarmManager
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.os.Bundle
@@ -16,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import org.lukashian.calendarwidget.ACTION_TRIGGER_ALARM
 import org.lukashian.calendarwidget.Logger
 import org.lukashian.calendarwidget.R
 import org.lukashian.calendarwidget.data.DEFAULT_ALARM_INSTANCE
@@ -29,16 +25,18 @@ import org.lukashian.calendarwidget.data.saveAlarmBeeps
 import org.lukashian.calendarwidget.data.saveAlarmEnabled
 import org.lukashian.calendarwidget.data.saveAlarmInstance
 import org.lukashian.calendarwidget.data.scheduleCalendarInfoUpdate
-import org.lukashian.calendarwidget.databinding.LukashianMainBinding
+import org.lukashian.calendarwidget.databinding.MainBinding
+import org.lukashian.calendarwidget.main.alarm.alarmTriggerPI
+import org.lukashian.calendarwidget.main.alarm.scheduleAlarm
 import org.lukashian.calendarwidget.model.Instance
 import org.lukashian.calendarwidget.renderBeeps
 
-class LukashianMainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity() {
 
-    private val logger = Logger(LukashianMainActivity::class)
+    private val logger = Logger(MainActivity::class)
 
     private lateinit var prefs: SharedPreferences
-    private lateinit var binding: LukashianMainBinding
+    private lateinit var binding: MainBinding
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == alarmEnabled()) {
@@ -58,14 +56,14 @@ class LukashianMainActivity : AppCompatActivity() {
             Manifest.permission.USE_EXACT_ALARM,
             Manifest.permission.USE_FULL_SCREEN_INTENT,
             Manifest.permission.FOREGROUND_SERVICE,
-            Manifest.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK,
+            Manifest.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED,
             Manifest.permission.RECEIVE_BOOT_COMPLETED
         ).filter { ContextCompat.checkSelfPermission(this, it) != PERMISSION_GRANTED }
          .takeIf { it.isNotEmpty() }
          ?.let { registerForActivityResult(RequestMultiplePermissions(), {}).launch(it.toTypedArray()) }
 
         //Initialize UI
-        binding = LukashianMainBinding.inflate(layoutInflater)
+        binding = MainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         prefs = getSharedPreferences(PREFS_KEY, MODE_PRIVATE)
@@ -97,7 +95,9 @@ class LukashianMainActivity : AppCompatActivity() {
 
                 if (beeps != existingBeeps) {
                     saveAlarmBeeps(beeps)
-                    processUserAction()
+
+                    //If already enabled, process it, otherwise, turn it on and let switch process it
+                    if (loadAlarmEnabled()) processUserAction() else binding.alarmEnabledSwitch.isChecked = true
                 }
 
                 view.clearFocus()
@@ -115,7 +115,9 @@ class LukashianMainActivity : AppCompatActivity() {
             }
             logger.info("Alarm Instance chosen: $chosenInstance")
             saveAlarmInstance(chosenInstance)
-            processUserAction()
+
+            //If already enabled, process it, otherwise, turn it on and let switch process it
+            if (loadAlarmEnabled()) processUserAction() else binding.alarmEnabledSwitch.isChecked = true
         }
         binding.alarmEnabledSwitch.setOnCheckedChangeListener { _, checked ->
             logger.info("Alarm enabled set: $checked")
@@ -146,8 +148,6 @@ class LukashianMainActivity : AppCompatActivity() {
         //Schedule Alarm
         val scheduled = scheduleAlarm(this)
         if (scheduled) {
-            //TODO: test toast pixellation on real device, if needed, replace with small rounded TextView layout inside
-            // a PopupWindow and dismiss it after ~2 seconds using view.postDelayed({ popup.dismiss() }, 2000).
             val beepsString = renderBeeps(loadAlarmBeeps())
             Toast.makeText(this, "Alarm set for $beepsString", Toast.LENGTH_SHORT).show()
         } else {
@@ -155,26 +155,6 @@ class LukashianMainActivity : AppCompatActivity() {
             Toast.makeText(this, "Cannot set alarm because calendar data could not be retrieved", Toast.LENGTH_LONG).show()
             saveAlarmEnabled(false)
             binding.alarmEnabledSwitch.isChecked = false
-        }
-
-
-
-        //TODO: coderabbit
-        //TODO: test every code path with test track build on own phone (check whether users need to reinstall widgets)
-        //TODO: if needed: Tell existing users that they have to re-add their widgets (from email + dineke)
-    }
-}
-
-internal class AlarmReceiver : BroadcastReceiver() {
-    private val logger = Logger(AlarmReceiver::class)
-
-    override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_TRIGGER_ALARM -> {
-                logger.info("Trigger Alarm received")
-                context.saveAlarmEnabled(false)
-                ContextCompat.startForegroundService(context, Intent(context, AlarmService::class.java))
-            }
         }
     }
 }

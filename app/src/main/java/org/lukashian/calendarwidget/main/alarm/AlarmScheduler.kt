@@ -1,4 +1,4 @@
-package org.lukashian.calendarwidget.main
+package org.lukashian.calendarwidget.main.alarm
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -11,6 +11,7 @@ import org.lukashian.calendarwidget.REQUEST_CODE_TRIGGER_ALARM
 import org.lukashian.calendarwidget.data.loadAlarmBeeps
 import org.lukashian.calendarwidget.data.loadAlarmInstance
 import org.lukashian.calendarwidget.data.loadCalendarInfo
+import org.lukashian.calendarwidget.main.MainActivity
 import org.lukashian.calendarwidget.model.NUMBER_OF_OFFSETS
 import org.lukashian.calendarwidget.pi
 import java.time.Instant
@@ -42,7 +43,7 @@ internal fun scheduleAlarm(context: Context): Boolean {
     val alarmTimeMillis = (alarmTime * 1000).toLong()
 
     val showPI = pi(PendingIntent::getActivity, context,
-        iReceiverClass = LukashianMainActivity::class.java,
+        iReceiverClass = MainActivity::class.java,
         piRequestCode = REQUEST_CODE_SHOW_MAIN_ACTIVITY
     )
 

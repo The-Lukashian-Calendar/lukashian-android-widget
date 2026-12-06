@@ -13,7 +13,7 @@ import androidx.work.WorkerParameters
 import org.lukashian.calendarwidget.Logger
 import org.lukashian.calendarwidget.REQUEST_CODE_WIDGET_UPDATE
 import org.lukashian.calendarwidget.pi
-import org.lukashian.calendarwidget.widget.LukashianWidget
+import org.lukashian.calendarwidget.widget.Widget
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
@@ -63,7 +63,7 @@ internal fun updateAllWidgets(context: Context) {
     }
 
     val updatePI = pi(PendingIntent::getBroadcast, context,
-        iReceiverClass = LukashianWidget::class.java,
+        iReceiverClass = Widget::class.java,
         iAction = AppWidgetManager.ACTION_APPWIDGET_UPDATE, //This calls LukashianWidget.onUpdate
         iExtras = listOf(AppWidgetManager.EXTRA_APPWIDGET_IDS to allWidgetIds),
         piRequestCode = REQUEST_CODE_WIDGET_UPDATE
@@ -80,6 +80,6 @@ internal fun updateAllWidgets(context: Context) {
 
 private fun getActiveWidgetIds(context: Context): IntArray {
     val appWidgetManager = AppWidgetManager.getInstance(context)
-    val componentName = ComponentName(context, LukashianWidget::class.java)
+    val componentName = ComponentName(context, Widget::class.java)
     return appWidgetManager.getAppWidgetIds(componentName)
 }

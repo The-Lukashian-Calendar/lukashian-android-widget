@@ -1,4 +1,4 @@
-package org.lukashian.calendarwidget.main
+package org.lukashian.calendarwidget.main.alarm
 
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
@@ -11,12 +11,12 @@ import org.lukashian.calendarwidget.ACTION_STOP_ALARM_SOUND
 import org.lukashian.calendarwidget.Logger
 import org.lukashian.calendarwidget.REQUEST_CODE_STOP_ALARM_SOUND_FROM_RING_ACTIVITY
 import org.lukashian.calendarwidget.data.loadAlarmBeeps
-import org.lukashian.calendarwidget.databinding.LukashianAlarmRingBinding
+import org.lukashian.calendarwidget.databinding.AlarmRingBinding
 import org.lukashian.calendarwidget.pi
 import org.lukashian.calendarwidget.renderBeeps
 
-class LukashianAlarmRingActivity : AppCompatActivity() {
-    private val logger = Logger(LukashianAlarmRingActivity::class)
+class AlarmRingActivity : AppCompatActivity() {
+    private val logger = Logger(AlarmRingActivity::class)
 
     private lateinit var animator: AnimatorSet
 
@@ -25,7 +25,7 @@ class LukashianAlarmRingActivity : AppCompatActivity() {
 
         logger.info("Alarm Ring Activity Created")
 
-        val binding = LukashianAlarmRingBinding.inflate(layoutInflater)
+        val binding = AlarmRingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         //The time of the alarm

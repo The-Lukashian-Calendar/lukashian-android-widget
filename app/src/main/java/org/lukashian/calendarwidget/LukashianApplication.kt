@@ -9,8 +9,9 @@ import android.content.Intent.ACTION_SCREEN_ON
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import org.lukashian.calendarwidget.data.loadAlarmEnabled
+import org.lukashian.calendarwidget.data.saveAlarmEnabled
 import org.lukashian.calendarwidget.data.scheduleCalendarInfoUpdate
-import org.lukashian.calendarwidget.main.scheduleAlarm
+import org.lukashian.calendarwidget.main.alarm.scheduleAlarm
 import org.lukashian.calendarwidget.widget.rendering.updateAllWidgets
 
 class LukashianApplication : Application() {
@@ -57,7 +58,11 @@ internal class BootReceiver : BroadcastReceiver() {
                 logger.info("Boot Completed received")
                 val alarmEnabled = context.loadAlarmEnabled()
                 if (alarmEnabled) {
-                    scheduleAlarm(context)
+                    val scheduled = scheduleAlarm(context)
+                    if (!scheduled) {
+                        scheduleCalendarInfoUpdate(context)
+                        context.saveAlarmEnabled(false)
+                    }
                 }
             }
         }

@@ -1,4 +1,4 @@
-package org.lukashian.calendarwidget.main
+package org.lukashian.calendarwidget.main.alarm
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -7,7 +7,7 @@ import android.app.NotificationManager.IMPORTANCE_HIGH
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -68,7 +68,7 @@ class AlarmService : Service() {
 
         // Create the Intent for full-screen Ring Activity
         val ringPI = pi(PendingIntent::getActivity, applicationContext,
-            iReceiverClass = LukashianAlarmRingActivity::class.java,
+            iReceiverClass = AlarmRingActivity::class.java,
             iFlags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP,
             piRequestCode = REQUEST_CODE_RING_ALARM
         )
@@ -93,7 +93,7 @@ class AlarmService : Service() {
             .addAction(R.drawable.alarm_off, "Dismiss", stopSoundPI) //Dismiss button
 
         //Show the notification to the user
-        startForeground(ALARM_NOTIFICATION_ID, builder.build(), FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        startForeground(ALARM_NOTIFICATION_ID, builder.build(), FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
 
         //Initialize Audio Attributes
         val audioAttributes = AudioAttributes.Builder()
