@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.USE_EXACT_ALARM,
             Manifest.permission.USE_FULL_SCREEN_INTENT,
+            Manifest.permission.VIBRATE,
             Manifest.permission.FOREGROUND_SERVICE,
             Manifest.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED,
             Manifest.permission.RECEIVE_BOOT_COMPLETED

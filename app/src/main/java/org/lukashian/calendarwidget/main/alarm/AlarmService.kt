@@ -14,6 +14,10 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.IBinder
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import org.lukashian.calendarwidget.ACTION_STOP_ALARM_SOUND
 import org.lukashian.calendarwidget.Logger
@@ -34,6 +38,7 @@ class AlarmService : Service() {
     private lateinit var notificationManager: NotificationManager
     private lateinit var audioManager: AudioManager
     private var mediaPlayer: MediaPlayer? = null
+    private var vibrator: Vibrator? = null
     private var audioFocusRequest: AudioFocusRequest? = null
 
     private val logger = Logger(AlarmService::class)
@@ -62,7 +67,7 @@ class AlarmService : Service() {
         val channel = NotificationChannel(ALARM_CHANNEL_ID, "Alarms", IMPORTANCE_HIGH).apply {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             setSound(null, null)
-            enableVibration(true)
+            enableVibration(false) //Don't conflict with Vibrator
         }
         notificationManager.createNotificationChannel(channel)
 
@@ -122,6 +127,20 @@ class AlarmService : Service() {
             start()
         }
 
+        //Vibrate
+        val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        vibrator = vibratorManager.defaultVibrator
+        if (vibrator?.hasVibrator() == true) {
+            // Pattern: 0ms delay, vibrate 500ms, pause 500ms (repeat starting at index 0)
+            val timings = longArrayOf(0, 500, 500)
+            val amplitudes = intArrayOf(0, VibrationEffect.DEFAULT_AMPLITUDE, 0)
+            val effect = VibrationEffect.createWaveform(timings, amplitudes, 0)
+            val attributes = VibrationAttributes.Builder()
+                .setUsage(VibrationAttributes.USAGE_ALARM)
+                .build()
+            vibrator?.vibrate(effect, attributes)
+        }
+
         return START_STICKY
     }
 
@@ -134,6 +153,7 @@ class AlarmService : Service() {
         }
         mediaPlayer = null
         audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+        vibrator?.cancel()
 
         stopSelf()
     }
