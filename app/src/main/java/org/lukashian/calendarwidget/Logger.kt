@@ -6,8 +6,15 @@ import kotlin.reflect.KClass
 class Logger(private val clazz: KClass<*>) {
 
     companion object {
+        private const val TRACE_ENABLED = false
         private const val DEBUG_ENABLED = false
         private const val INFO_ENABLED = false
+    }
+
+    fun trace(message: String) {
+        if (TRACE_ENABLED) {
+            Log.v(clazz.simpleName, message)
+        }
     }
 
     fun debug(message: String) {

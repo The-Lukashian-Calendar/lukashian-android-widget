@@ -79,6 +79,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         //Listeners
+        val saveBeeps: () -> Boolean = {
+            val rawText = binding.alarmBeepsText.text.toString()
+            logger.info("Alarm Beeps entered: $rawText")
+
+            val existingBeeps = loadAlarmBeeps()
+            val beeps = rawText.toIntOrNull()?.takeIf { it in 0..9999 } ?: existingBeeps
+
+            binding.alarmBeepsText.setText(renderBeeps(beeps))
+            binding.alarmBeepsText.clearFocus()
+
+            val beepsChanged = beeps != existingBeeps
+            if (beepsChanged) {
+                saveAlarmBeeps(beeps)
+            }
+            beepsChanged
+        }
         binding.alarmBeepsText.setOnEditorActionListener { view, actionId, event ->
             val isSoftDone = actionId == EditorInfo.IME_ACTION_DONE
             val isHardwareEnter = event != null &&
@@ -86,22 +102,11 @@ class MainActivity : AppCompatActivity() {
                     (event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
 
             if (isSoftDone || isHardwareEnter) {
-                val rawText = binding.alarmBeepsText.text.toString()
-                logger.info("Alarm Beeps entered: $rawText")
-
-                val existingBeeps = loadAlarmBeeps()
-                val beeps = rawText.toIntOrNull()?.takeIf { it in 0..9999 } ?: existingBeeps
-
-                binding.alarmBeepsText.setText(renderBeeps(beeps))
-
-                if (beeps != existingBeeps) {
-                    saveAlarmBeeps(beeps)
-
+                val beepsChanged = saveBeeps()
+                if (beepsChanged) {
                     //If already enabled, process it, otherwise, turn it on and let switch process it
                     if (loadAlarmEnabled()) processUserAction() else binding.alarmEnabledSwitch.isChecked = true
                 }
-
-                view.clearFocus()
                 WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime()) //Hide keyboard
                 true
             } else {
@@ -115,6 +120,7 @@ class MainActivity : AppCompatActivity() {
                 else -> DEFAULT_ALARM_INSTANCE
             }
             logger.info("Alarm Instance chosen: $chosenInstance")
+            saveBeeps()
             saveAlarmInstance(chosenInstance)
 
             //If already enabled, process it, otherwise, turn it on and let switch process it
@@ -122,6 +128,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.alarmEnabledSwitch.setOnCheckedChangeListener { _, checked ->
             logger.info("Alarm enabled set: $checked")
+            saveBeeps()
             saveAlarmEnabled(checked)
             processUserAction(fromSwitch = true)
         }

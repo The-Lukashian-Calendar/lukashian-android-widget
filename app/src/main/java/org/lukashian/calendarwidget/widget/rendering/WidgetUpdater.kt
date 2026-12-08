@@ -51,7 +51,7 @@ private const val UPDATE_INTERVAL_SECONDS = 4L
 
 internal fun updateAllWidgets(context: Context) {
     val allWidgetIds = getActiveWidgetIds(context)
-    logger.info("Updating all Widgets: ${allWidgetIds.contentToString()}")
+    logger.debug("Updating all Widgets: ${allWidgetIds.contentToString()}")
 
     if (allWidgetIds.isEmpty()) {
         return

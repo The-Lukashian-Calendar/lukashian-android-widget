@@ -23,7 +23,7 @@ class Widget : AppWidgetProvider() {
 
     //When one or more instances of a widget need rendering
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        logger.info("Widgets ${appWidgetIds.contentToString()} updated")
+        logger.debug("Widgets ${appWidgetIds.contentToString()} updated")
         updateAllWidgets(context)
     }
 

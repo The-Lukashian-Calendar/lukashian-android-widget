@@ -25,7 +25,7 @@ internal fun renderAppWidget(
     appWidgetManager: AppWidgetManager,
     appWidgetId: Int
 ) {
-    logger.info("Rendering Widget $appWidgetId")
+    logger.debug("Rendering Widget $appWidgetId")
 
     val instance = context.loadInstance(appWidgetId)
     val indicator = context.loadIndicator(appWidgetId)
