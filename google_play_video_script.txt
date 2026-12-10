@@ -4,7 +4,7 @@ This is a demonstration of the Alarm functionality of the Lukashian Calendar, a 
 
 Here we see the widget, displaying a time of [] beeps for Earth.
 
-Now we open the App and schedule the Alarm for [] beeps.
+Now we open the app and schedule the Alarm for [] beeps.
 
 Now we lock the phone.
 
