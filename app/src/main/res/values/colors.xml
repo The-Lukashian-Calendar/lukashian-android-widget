@@ -1,6 +1,8 @@
 <resources>
     <color name="black">#FF000000</color>
+    <color name="darkGrey">#343434</color>
     <color name="grey">#FF676767</color>
+    <color name="lightGrey">#9a9a9a</color>
     <color name="white">#FFFFFFFF</color>
 
     <color name="darkblue">#FF00043D</color>

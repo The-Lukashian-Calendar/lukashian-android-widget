@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/darkblue"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:id="@+id/image"
+            android:layout_width="wrap_content"
+            android:layout_height="150dp"
+            android:layout_marginTop="20dp"
+            android:src="@drawable/logo_square_transparent" />
+
+        <TextView
+            app:layout_constraintTop_toBottomOf="@id/image"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:paddingHorizontal="40dp"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:text="@string/set_alarm" />
+
+        <EditText
+            app:layout_constraintTop_toBottomOf="@id/header"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:id="@+id/alarmBeepsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:inputType="number"
+            android:gravity="center"
+            android:maxLength="4"
+            android:background="@null"
+            android:textColor="@color/white"
+            android:textSize="100sp" />
+
+        <RadioGroup
+            app:layout_constraintTop_toBottomOf="@id/alarmBeepsText"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/alarmInstanceRadioGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:paddingHorizontal="40dp">
+
+            <RadioButton
+                android:id="@+id/alarmRadioButtonEarth"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:textSize="20sp"
+                android:text="@string/earth"
+                app:buttonTint="@color/white"
+                android:textColor="@color/white" />
+
+            <RadioButton
+                android:id="@+id/alarmRadioButtonMars"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:textSize="20sp"
+                android:text="@string/mars"
+                app:buttonTint="@color/white"
+                android:textColor="@color/white" />
+
+        </RadioGroup>
+
+        <androidx.appcompat.widget.SwitchCompat
+            app:layout_constraintTop_toBottomOf="@id/alarmInstanceRadioGroup"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/alarmEnabledSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:paddingHorizontal="40dp"
+            android:textSize="20sp"
+            android:text="@string/enabled"
+            app:thumbTint="@color/white"
+            app:trackTint="@color/switch_track_color"
+            app:switchPadding="12dp"
+            android:textColor="@color/white"
+            android:saveEnabled="false" /> <!-- To avoid race condition where alarm trigger turns it off, but state restoration turns it back on -->
+
+        <TextView
+            app:layout_constraintTop_toBottomOf="@id/alarmEnabledSwitch"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/explanation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:paddingHorizontal="40dp"
+            android:paddingBottom="40dp"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:text="@string/explanation" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

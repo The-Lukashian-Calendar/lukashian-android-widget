@@ -1,18 +1,19 @@
-package org.lukashian.calendarwidget.rendering
+package org.lukashian.calendarwidget.widget.rendering
 
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import org.lukashian.calendarwidget.Logger
-import org.lukashian.calendarwidget.LukashianWidget
+import org.lukashian.calendarwidget.REQUEST_CODE_WIDGET_UPDATE
+import org.lukashian.calendarwidget.pi
+import org.lukashian.calendarwidget.widget.Widget
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
@@ -50,7 +51,7 @@ private const val UPDATE_INTERVAL_SECONDS = 4L
 
 internal fun updateAllWidgets(context: Context) {
     val allWidgetIds = getActiveWidgetIds(context)
-    logger.info("Updating all Widgets: ${allWidgetIds.contentToString()}")
+    logger.debug("Updating all Widgets: ${allWidgetIds.contentToString()}")
 
     if (allWidgetIds.isEmpty()) {
         return
@@ -61,25 +62,24 @@ internal fun updateAllWidgets(context: Context) {
         renderAppWidget(context, appWidgetManager, appWidgetId)
     }
 
-    val requestCode = LukashianWidget::class.java.name.hashCode()
-    val updateIntent = Intent(context, LukashianWidget::class.java)
-        .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE) //This calls LukashianWidget.onUpdate
-        .setPackage(context.packageName)
-        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, allWidgetIds)
-    val flags = PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    val pendingIntent = PendingIntent.getBroadcast(context, requestCode, updateIntent, flags)
+    val updatePI = pi(PendingIntent::getBroadcast, context,
+        iReceiverClass = Widget::class.java,
+        iAction = AppWidgetManager.ACTION_APPWIDGET_UPDATE, //This calls LukashianWidget.onUpdate
+        iExtras = listOf(AppWidgetManager.EXTRA_APPWIDGET_IDS to allWidgetIds),
+        piRequestCode = REQUEST_CODE_WIDGET_UPDATE
+    )
 
     val nextUpdate = ZonedDateTime.now().plusSeconds(UPDATE_INTERVAL_SECONDS)
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     alarmManager.set(
         AlarmManager.RTC,
         nextUpdate.toInstant().toEpochMilli(),
-        pendingIntent
+        updatePI
     )
 }
 
 private fun getActiveWidgetIds(context: Context): IntArray {
     val appWidgetManager = AppWidgetManager.getInstance(context)
-    val componentName = ComponentName(context, LukashianWidget::class.java)
+    val componentName = ComponentName(context, Widget::class.java)
     return appWidgetManager.getAppWidgetIds(componentName)
 }

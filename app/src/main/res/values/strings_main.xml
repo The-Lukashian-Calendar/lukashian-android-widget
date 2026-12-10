@@ -1,0 +1,5 @@
+<resources>
+    <string name="set_alarm">Set Alarm</string>
+    <string name="explanation">To see the current time and date, add the widget to your homescreen.</string>
+    <string name="enabled">Enabled</string>
+</resources>
