@@ -88,6 +88,7 @@ class MainActivity : AppCompatActivity() {
 
             binding.alarmBeepsText.setText(renderBeeps(beeps))
             binding.alarmBeepsText.clearFocus()
+            WindowCompat.getInsetsController(window, binding.alarmBeepsText).hide(WindowInsetsCompat.Type.ime()) //Hide keyboard
 
             val beepsChanged = beeps != existingBeeps
             if (beepsChanged) {
@@ -95,7 +96,7 @@ class MainActivity : AppCompatActivity() {
             }
             beepsChanged
         }
-        binding.alarmBeepsText.setOnEditorActionListener { view, actionId, event ->
+        binding.alarmBeepsText.setOnEditorActionListener { _, actionId, event ->
             val isSoftDone = actionId == EditorInfo.IME_ACTION_DONE
             val isHardwareEnter = event != null &&
                     event.action == KeyEvent.ACTION_DOWN &&
@@ -107,7 +108,6 @@ class MainActivity : AppCompatActivity() {
                     //If already enabled, process it, otherwise, turn it on and let switch process it
                     if (loadAlarmEnabled()) processUserAction() else binding.alarmEnabledSwitch.isChecked = true
                 }
-                WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime()) //Hide keyboard
                 true
             } else {
                 false
